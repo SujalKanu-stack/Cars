@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>SPEED RUSH 3D — Kathmandu Valley Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=7" />
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+</head>
+<body>
+  <!-- Main 3D Racing WebGL Container -->
+  <div id="game-container"></div>
+
+  <!-- Loading Progress Overlay -->
+  <div id="loading-overlay" class="loading-overlay hidden">
+    <div class="loading-card">
+      <div class="loading-brand">SPEED <span>RUSH</span> <strong>3D</strong></div>
+      <p id="loading-status" class="loading-status">Preparing Kathmandu Valley...</p>
+      <div class="loading-bar-track"><div id="loading-bar-fill" class="loading-bar-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- Speed, Nitro & Crash Overlays -->
+  <div id="speed-vignette" class="hidden"></div>
+  <div id="nitro-vignette" class="hidden"></div>
+  <div id="crash-flash" class="hidden"></div>
+  <div id="toast-container"></div>
+
+  <!-- TOP ACCOUNT BAR -->
+  <header id="top-account-bar">
+    <div class="brand-mini" id="btn-brand-home">
+      <span class="brand-bolt">⚡</span>
+      <span>SPEED RUSH <strong>3D</strong></span>
+    </div>
+
+    <div class="top-status-pills">
+      <div class="status-pill coin-pill" title="In-Game Coins">
+        <span>🪙</span>
+        <span id="top-coins">3,000</span>
+      </div>
+      <div class="status-pill car-pill" id="btn-top-garage" title="Selected Car">
+        <span>🏎️</span>
+        <span id="top-car-name">Apex GT-R</span>
+      </div>
+      <button id="btn-open-auth" class="btn btn-sm btn-secondary">LOGIN / REGISTER</button>
+      <div id="user-badge-btn" class="user-chip hidden" title="View Player Profile">
+        <span id="top-avatar" class="avatar-dot"></span>
+        <span id="top-username">Racer</span>
+        <span id="top-level" class="lvl-tag">LV 1</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       MAIN MENU
+       ========================================================= -->
+  <div id="main-menu" class="overlay active">
+    <div class="menu-backdrop"></div>
+    <div class="menu-content">
+      <div class="menu-badge">KATHMANDU VALLEY EDITION • F1 & SUPERCARS • TEAM MULTIPLAYER</div>
+      <h1 class="game-title">
+        <span class="title-speed">SPEED</span>
+        <span class="title-rush">RUSH</span>
+        <span class="title-3d">3D</span>
+      </h1>
+      <p class="game-subtitle">RACE THROUGH KATHMANDU, PASHUPATINATH, BOUDHANATH & THE HIMALAYAS.</p>
+
+      <div class="best-score-card">
+        <span class="best-label">BEST SCORE</span>
+        <span id="menu-best-score" class="best-value">0</span>
+      </div>
+
+      <div class="menu-buttons-wide">
+        <button id="btn-play-modes" class="btn btn-primary btn-glow">
+          <span>🏁</span> SINGLE PLAYER
+        </button>
+        <div class="menu-grid-btns">
+          <button id="btn-open-garage" class="btn btn-orange">
+            <span>🚘</span> CAR SHOWROOM
+          </button>
+          <button id="btn-open-multiplayer" class="btn btn-red">
+            <span>🌐</span> GROUP / TEAM MP
+          </button>
+          <button id="btn-open-leaderboard" class="btn btn-secondary">
+            <span>🏆</span> LEADERBOARD
+          </button>
+          <button id="btn-open-profile" class="btn btn-secondary">
+            <span>👤</span> PROFILE
+          </button>
+        </div>
+        <div class="menu-secondary-row">
+          <button id="btn-quick-endless" class="btn btn-outline btn-sm">⚡ QUICK ENDLESS</button>
+          <button id="btn-how-to-play" class="btn btn-outline btn-sm">❓ HOW TO PLAY</button>
+          <button id="btn-settings" class="btn btn-outline btn-sm">⚙ SETTINGS</button>
+        </div>
+      </div>
+
+      <div class="menu-footer">
+        <span>W/A/S/D or Arrows Drive</span>
+        <span class="dot">•</span>
+        <span>SHIFT Nitro</span>
+        <span class="dot">•</span>
+        <span>SPACE Drift</span>
+        <span class="dot">•</span>
+        <span>C Camera</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       SINGLE-PLAYER MODE SELECTION SCREEN
+       ========================================================= -->
+  <section id="mode-screen" class="overlay screen-overlay hidden">
+    <div class="screen-panel">
+      <div class="screen-header">
+        <div>
+          <h2>SINGLE PLAYER MODES</h2>
+          <p class="screen-sub">Pick your race format, difficulty, and conquer Kathmandu Valley</p>
+        </div>
+        <button class="btn btn-outline btn-sm btn-back-menu">← BACK</button>
+      </div>
+
+      <div class="modes-grid">
+        <div class="mode-card" data-mode="quick-race">
+          <div class="mode-icon">🏎️</div>
+          <h3>QUICK RACE</h3>
+          <p>Battle 5 AI opponents across Kathmandu streets & mountain roads.</p>
+          <span class="mode-tag">2,000m SPRINT</span>
+        </div>
+
+        <div class="mode-card featured" data-mode="career">
+          <div class="mode-icon">🏆</div>
+          <h3>CAREER MODE</h3>
+          <p>Progress through all 6 Kathmandu Valley heritage tracks to win the crown.</p>
+          <span id="career-stage-badge" class="mode-tag orange">STAGE 1 / 6</span>
+        </div>
+
+        <div class="mode-card" data-mode="time-trial">
+          <div class="mode-icon">⏱️</div>
+          <h3>TIME TRIAL</h3>
+          <p>Solo stopwatch run. Beat target times for huge coin bonuses.</p>
+          <span class="mode-tag">BEAT CLOCK</span>
+        </div>
+
+        <div class="mode-card" data-mode="endless">
+          <div class="mode-icon">♾️</div>
+          <h3>ENDLESS RACING</h3>
+          <p>Classic high-speed Kathmandu highway survival & score chasing.</p>
+          <span class="mode-tag">HIGH SCORE RUN</span>
+        </div>
+
+        <div class="mode-card mp-card" data-mode="multiplayer">
+          <div class="mode-icon">👥</div>
+          <h3>TEAM / GROUP MP</h3>
+          <p>Invite friends with KTM room codes for Free-for-All or Team Red vs Blue.</p>
+          <span class="mode-tag green">LIVE ONLINE</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       KATHMANDU TRACK SELECTION SCREEN (6 TRACKS + DIFFICULTY)
+       ========================================================= -->
+  <section id="map-screen" class="overlay screen-overlay hidden">
+    <div class="screen-panel wide">
+      <div class="screen-header">
+        <div>
+          <h2 id="map-screen-title">SELECT KATHMANDU TRACK</h2>
+          <p id="map-screen-sub" class="screen-sub">6 iconic Nepal environments with heritage temples & Himalayan peaks</p>
+        </div>
+        <div class="header-actions">
+          <button id="btn-back-to-modes" class="btn btn-outline btn-sm">← MODES</button>
+          <button class="btn btn-outline btn-sm btn-back-menu">MENU</button>
+        </div>
+      </div>
+
+      <div id="maps-grid" class="maps-grid"></div>
+
+      <div class="map-launch-bar">
+        <div id="selected-map-summary" class="selected-map-summary">
+          <strong>Kathmandu City Circuit</strong>
+        </div>
+        <div class="launch-controls">
+          <label class="diff-picker">
+            <span>DIFFICULTY</span>
+            <select id="select-difficulty" class="neon-select">
+              <option value="easy">Easy (0.85x Coins)</option>
+              <option value="medium" selected>Medium (1.0x Coins)</option>
+              <option value="hard">Hard (1.25x Coins)</option>
+              <option value="pro">Pro (1.5x Coins)</option>
+            </select>
+          </label>
+          <button id="btn-launch-race" class="btn btn-primary btn-glow">▶ START RACE</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       PREMIUM 3D CAR SHOWROOM
+       ========================================================= -->
+  <section id="garage-screen" class="overlay screen-overlay hidden">
+    <div class="garage-layout">
+      <div class="garage-top-bar">
+        <div>
+          <h2>PREMIUM 3D CAR SHOWROOM</h2>
+          <p class="screen-sub">Drag 360° • Scroll/Zoom • Formula 1, BMW, MG, Lamborghini, DENZA, Ferrari & Audi</p>
+        </div>
+        <div class="garage-top-actions">
+          <div class="status-pill coin-pill">🪙 <span id="garage-coins">3,000</span></div>
+          <button class="btn btn-outline btn-sm btn-back-menu">← BACK TO MENU</button>
+        </div>
+      </div>
+
+      <!-- Brand Filter Pills -->
+      <div id="brand-filter-bar" class="brand-filter-bar">
+        <button class="brand-pill active" data-brand="ALL">ALL CARS</button>
+        <button class="brand-pill" data-brand="Formula Racing">FORMULA</button>
+        <button class="brand-pill" data-brand="BMW">BMW</button>
+        <button class="brand-pill" data-brand="MG">MG</button>
+        <button class="brand-pill" data-brand="Lamborghini">LAMBORGHINI</button>
+        <button class="brand-pill" data-brand="DENZA">DENZA</button>
+        <button class="brand-pill" data-brand="Ferrari">FERRARI</button>
+        <button class="brand-pill" data-brand="Audi">AUDI</button>
+      </div>
+
+      <div class="garage-main">
+        <!-- Left: Reflective 3D Showroom Studio -->
+        <div class="garage-viewport-card">
+          <div id="garage-canvas-container"></div>
+          <div class="garage-car-badge">
+            <span id="garage-car-category" class="cat-pill">SUPERCAR</span>
+            <h3 id="garage-car-name">Apex GT-R</h3>
+            <span id="garage-car-inspired" class="inspired-tag">Starter GT Coupe</span>
+            <p id="garage-car-desc">Sculpted twin-turbo coupe.</p>
+          </div>
+          <div class="zoom-controls">
+            <button id="btn-zoom-in" class="zoom-btn" title="Zoom In">+</button>
+            <button id="btn-zoom-out" class="zoom-btn" title="Zoom Out">−</button>
+          </div>
+          <div class="camera-presets">
+            <button class="cam-btn active" data-cam="auto">360° Spin</button>
+            <button class="cam-btn" data-cam="front">Front</button>
+            <button class="cam-btn" data-cam="side">Side</button>
+            <button class="cam-btn" data-cam="rear">Back</button>
+            <button class="cam-btn" data-cam="interior">Interior</button>
+            <button class="cam-btn" data-cam="top">Top</button>
+          </div>
+        </div>
+
+        <!-- Right: Specs, Paint, Wheels & Upgrades -->
+        <div class="garage-sidebar">
+          <div class="garage-section">
+            <h4>SPECIFICATIONS</h4>
+            <div class="stat-bars">
+              <div class="stat-row"><span>Max Speed</span><div class="stat-track"><div id="stat-speed-bar" class="stat-fill cyan"></div></div><strong id="stat-speed-val">248</strong></div>
+              <div class="stat-row"><span>Acceleration</span><div class="stat-track"><div id="stat-accel-bar" class="stat-fill green"></div></div><strong id="stat-accel-val">64</strong></div>
+              <div class="stat-row"><span>Handling</span><div class="stat-track"><div id="stat-handling-bar" class="stat-fill gold"></div></div><strong id="stat-handling-val">72</strong></div>
+              <div class="stat-row"><span>Braking</span><div class="stat-track"><div id="stat-braking-bar" class="stat-fill pink"></div></div><strong id="stat-braking-val">70</strong></div>
+              <div class="stat-row"><span>Engine</span><div class="stat-track"><div id="stat-engine-bar" class="stat-fill orange"></div></div><strong id="stat-engine-val">62</strong></div>
+            </div>
+          </div>
+
+          <div class="garage-section">
+            <h4>PAINT & FINISH</h4>
+            <div class="color-swatches" id="garage-color-swatches">
+              <button class="swatch" data-color="#00c8ff" style="background:#00c8ff"></button>
+              <button class="swatch" data-color="#d91424" style="background:#d91424"></button>
+              <button class="swatch" data-color="#1e6bd6" style="background:#1e6bd6"></button>
+              <button class="swatch" data-color="#0f766e" style="background:#0f766e"></button>
+              <button class="swatch" data-color="#ff6600" style="background:#ff6600"></button>
+              <button class="swatch" data-color="#16a34a" style="background:#16a34a"></button>
+              <button class="swatch" data-color="#ffd000" style="background:#ffd000"></button>
+              <button class="swatch" data-color="#f8fafc" style="background:#f8fafc"></button>
+              <button class="swatch" data-color="#111827" style="background:#111827"></button>
+              <input type="color" id="garage-custom-color" value="#00c8ff" title="Custom Metallic Paint" />
+            </div>
+          </div>
+
+          <div class="garage-section">
+            <h4>WHEELS & BRAKE CALIPERS</h4>
+            <div class="wheel-row">
+              <select id="select-wheel-style" class="neon-select full-width">
+                <option value="multi-spoke">10-Spoke Sport Alloy</option>
+                <option value="mesh-y">Y-Mesh Forged (Supercar)</option>
+                <option value="aero-carbon">Aero Carbon Turbine</option>
+                <option value="star-forged">5-Twin Star Forged</option>
+                <option value="centerlock">Track Centerlock GT</option>
+              </select>
+              <input type="color" id="picker-caliper-color" value="#ff2244" title="Brake Caliper Color" />
+            </div>
+          </div>
+
+          <div class="garage-section">
+            <h4>PERFORMANCE UPGRADES</h4>
+            <div id="garage-upgrades-list" class="upgrades-list"></div>
+          </div>
+
+          <div class="garage-cta">
+            <button id="btn-garage-action" class="btn btn-primary btn-glow full-width">BUY NOW</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="garage-car-strip" class="garage-car-strip"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       GROUP & TEAM MULTIPLAYER LOBBY
+       ========================================================= -->
+  <section id="multiplayer-screen" class="overlay screen-overlay hidden">
+    <div class="screen-panel wide">
+      <div class="screen-header">
+        <div>
+          <h2>ONLINE GROUP & TEAM MULTIPLAYER</h2>
+          <p class="screen-sub">
+            Socket: <span id="mp-conn-status" class="conn-badge">Connecting...</span>
+            <span id="mp-lan-info" class="lan-badge hidden"></span>
+          </p>
+        </div>
+        <button id="btn-mp-back" class="btn btn-outline btn-sm">← BACK TO MENU</button>
+      </div>
+
+      <!-- Lobby Create / Join View -->
+      <div id="mp-lobby-view" class="mp-grid">
+        <div class="mp-card-panel">
+          <h3>CREATE ROOM (AUTO KTM CODE)</h3>
+          <div class="form-stack">
+            <label>
+              <span>Room Name</span>
+              <input id="mp-room-name" type="text" class="neon-input" placeholder="Kathmandu Grand Prix" maxlength="32" />
+            </label>
+            <div class="form-row-2">
+              <label>
+                <span>Racing Mode</span>
+                <select id="mp-room-race-mode" class="neon-select full-width">
+                  <option value="ffa">Group Race (Free-for-All)</option>
+                  <option value="team">Team vs Team (Red vs Blue)</option>
+                </select>
+              </label>
+              <label>
+                <span>Kathmandu Track</span>
+                <select id="mp-room-map" class="neon-select full-width">
+                  <option value="ktm-city">Kathmandu City Circuit</option>
+                  <option value="pashupatinath">Pashupatinath Road</option>
+                  <option value="boudhanath">Boudhanath Circuit</option>
+                  <option value="swayambhunath">Swayambhunath Mountain</option>
+                  <option value="nagarkot">Nagarkot Mountain Hwy</option>
+                  <option value="bhaktapur">Bhaktapur Heritage</option>
+                </select>
+              </label>
+            </div>
+            <div id="mp-team-names-row" class="form-row-2 hidden">
+              <label>
+                <span>Team Red Name</span>
+                <input id="mp-team-red-name" type="text" class="neon-input" value="Team Red" maxlength="20" />
+              </label>
+              <label>
+                <span>Team Blue Name</span>
+                <input id="mp-team-blue-name" type="text" class="neon-input" value="Team Blue" maxlength="20" />
+              </label>
+            </div>
+            <div class="form-row-2">
+              <label>
+                <span>Distance</span>
+                <select id="mp-room-distance" class="neon-select full-width">
+                  <option value="1500">1,500 m (Sprint)</option>
+                  <option value="2200" selected>2,200 m (Standard)</option>
+                  <option value="3200">3,200 m (Grand Prix)</option>
+                </select>
+              </label>
+              <label>
+                <span>Max Players</span>
+                <select id="mp-room-max" class="neon-select full-width">
+                  <option value="2">2 Players</option>
+                  <option value="4">4 Players</option>
+                  <option value="6" selected>6 Players</option>
+                  <option value="8">8 Players</option>
+                </select>
+              </label>
+            </div>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="mp-room-private" />
+              <span>Private Room (Invite Code Only)</span>
+            </label>
+            <button id="btn-mp-create" class="btn btn-primary full-width">CREATE ROOM</button>
+          </div>
+
+          <hr class="divider" />
+          <h3>JOIN ROOM WITH FRIEND'S CODE</h3>
+          <div class="join-code-row">
+            <input id="mp-join-code" type="text" class="neon-input code-input" placeholder="E.G. KTM829" maxlength="10" />
+            <button id="btn-mp-join-code" class="btn btn-orange">JOIN ROOM</button>
+          </div>
+        </div>
+
+        <div class="mp-card-panel">
+          <div class="panel-row-head">
+            <h3>ACTIVE PUBLIC ROOMS</h3>
+            <button id="btn-mp-refresh" class="btn btn-secondary btn-sm">↻ REFRESH</button>
+          </div>
+          <div id="mp-rooms-list" class="rooms-list">
+            <p class="empty-msg">No public rooms open yet. Create one to invite friends!</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Waiting Room & Team Selection View -->
+      <div id="mp-room-view" class="hidden">
+        <div class="room-banner">
+          <div>
+            <span class="room-tag">ROOM CODE (SHARE WITH FRIENDS)</span>
+            <strong id="mp-active-code" class="room-code-display">KTM---</strong>
+            <button id="btn-copy-code" class="btn btn-secondary btn-sm">COPY CODE</button>
+          </div>
+          <div class="room-meta">
+            <span id="mp-active-name">Room Name</span>
+            <span id="mp-active-details" class="muted">Track • Mode • Players</span>
+          </div>
+          <div class="room-actions">
+            <button id="btn-mp-ready" class="btn btn-secondary btn-sm">TOGGLE READY</button>
+            <button id="btn-mp-start-race" class="btn btn-primary btn-glow">START RACE</button>
+            <button id="btn-mp-leave-room" class="btn btn-danger btn-sm">LEAVE</button>
+          </div>
+        </div>
+
+        <!-- Team Selection Panel (shown in Team Race Mode) -->
+        <div id="mp-team-panel" class="team-selection-panel hidden">
+          <div class="team-box red-team">
+            <div class="team-head">
+              <strong id="team-red-title">Team Red</strong>
+              <button id="btn-join-red" class="btn btn-danger btn-sm">JOIN TEAM RED</button>
+            </div>
+            <div id="team-red-members" class="team-members"></div>
+          </div>
+          <div class="team-box blue-team">
+            <div class="team-head">
+              <strong id="team-blue-title">Team Blue</strong>
+              <button id="btn-join-blue" class="btn btn-secondary btn-sm">JOIN TEAM BLUE</button>
+            </div>
+            <div id="team-blue-members" class="team-members"></div>
+          </div>
+        </div>
+
+        <h4 class="players-heading">CONNECTED DRIVERS</h4>
+        <div id="mp-players-grid" class="mp-players-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       GLOBAL LEADERBOARD SCREEN
+       ========================================================= -->
+  <section id="leaderboard-screen" class="overlay screen-overlay hidden">
+    <div class="screen-panel">
+      <div class="screen-header">
+        <div>
+          <h2>GLOBAL LEADERBOARD</h2>
+          <p class="screen-sub">Top Kathmandu Valley racers ranked by score, wins, and speed</p>
+        </div>
+        <button class="btn btn-outline btn-sm btn-back-menu">← BACK</button>
+      </div>
+
+      <div class="lb-controls">
+        <div class="lb-tabs">
+          <button class="lb-tab active" data-period="global">GLOBAL</button>
+          <button class="lb-tab" data-period="weekly">WEEKLY</button>
+          <button class="lb-tab" data-period="daily">DAILY</button>
+        </div>
+        <button id="btn-lb-refresh" class="btn btn-secondary btn-sm">↻ REFRESH</button>
+      </div>
+
+      <div class="lb-table-wrap">
+        <table class="lb-table">
+          <thead>
+            <tr>
+              <th>RANK</th>
+              <th>DRIVER</th>
+              <th>WINS</th>
+              <th>BEST TIME</th>
+              <th>HIGH SCORE</th>
+              <th>COINS</th>
+            </tr>
+          </thead>
+          <tbody id="lb-tbody">
+            <tr><td colspan="6" class="empty-msg">Loading leaderboard...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       PLAYER PROFILE SCREEN
+       ========================================================= -->
+  <section id="profile-screen" class="overlay screen-overlay hidden">
+    <div class="screen-panel">
+      <div class="screen-header">
+        <div>
+          <h2>PLAYER PROFILE</h2>
+          <p class="screen-sub">Your garage, coins, career progress, and race history</p>
+        </div>
+        <button class="btn btn-outline btn-sm btn-back-menu">← BACK</button>
+      </div>
+
+      <div id="profile-guest-notice" class="guest-notice hidden">
+        <p>Create an account or sign in to permanently save your coins, car purchases, wheel customizations, and rankings in PostgreSQL.</p>
+        <button id="btn-profile-auth" class="btn btn-primary">LOGIN / CREATE ACCOUNT</button>
+      </div>
+
+      <div id="profile-content" class="profile-grid">
+        <div class="profile-card">
+          <div class="profile-avatar-row">
+            <div id="profile-avatar-preview" class="avatar-lg"></div>
+            <div>
+              <h3 id="profile-username">Driver</h3>
+              <span id="profile-level-badge" class="lvl-tag">LEVEL 1</span>
+              <p id="profile-email" class="muted"></p>
+            </div>
+          </div>
+
+          <h4>SELECT AVATAR</h4>
+          <div id="avatar-picker" class="avatar-picker">
+            <button class="avatar-opt" data-avatar="helmet-cyan">💠</button>
+            <button class="avatar-opt" data-avatar="helmet-pink">⚡</button>
+            <button class="avatar-opt" data-avatar="helmet-gold">👑</button>
+            <button class="avatar-opt" data-avatar="helmet-green">🐉</button>
+            <button class="avatar-opt" data-avatar="flame-orange">🔥</button>
+            <button class="avatar-opt" data-avatar="cyber-visor">🕶️</button>
+          </div>
+
+          <div class="profile-stats-grid">
+            <div class="pstat"><span>RACES</span><strong id="pstat-races">0</strong></div>
+            <div class="pstat"><span>WINS</span><strong id="pstat-wins">0</strong></div>
+            <div class="pstat"><span>COINS</span><strong id="pstat-coins">0</strong></div>
+            <div class="pstat"><span>CAREER</span><strong id="pstat-career">Stage 1</strong></div>
+          </div>
+
+          <button id="btn-logout" class="btn btn-danger btn-sm full-width">LOG OUT</button>
+        </div>
+
+        <div class="profile-card">
+          <h4>ACHIEVEMENTS</h4>
+          <div id="profile-achievements" class="achievements-list">
+            <span class="empty-msg">No achievements unlocked yet.</span>
+          </div>
+          <h4 style="margin-top:18px;">RECENT RACES</h4>
+          <div id="profile-history" class="history-list">
+            <span class="empty-msg">No races recorded yet.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AUTH MODAL -->
+  <div id="auth-modal" class="overlay modal-overlay hidden">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h2>RACER ACCOUNT</h2>
+        <button id="btn-close-auth" class="btn-icon-close" aria-label="Close">✕</button>
+      </div>
+      <div class="auth-tabs">
+        <button id="tab-login" class="auth-tab active">LOGIN</button>
+        <button id="tab-register" class="auth-tab">REGISTER</button>
+      </div>
+
+      <form id="login-form" class="form-stack">
+        <label><span>Username or Email</span><input id="login-identifier" type="text" class="neon-input" required placeholder="racer1" /></label>
+        <label><span>Password</span><input id="login-password" type="password" class="neon-input" required placeholder="••••••" /></label>
+        <div id="login-error" class="form-error hidden"></div>
+        <button type="submit" class="btn btn-primary full-width">SIGN IN</button>
+      </form>
+
+      <form id="register-form" class="form-stack hidden">
+        <label><span>Username</span><input id="reg-username" type="text" class="neon-input" required minlength="3" maxlength="24" placeholder="KathmanduAce" /></label>
+        <label><span>Email</span><input id="reg-email" type="email" class="neon-input" required placeholder="racer@example.com" /></label>
+        <label><span>Password</span><input id="reg-password" type="password" class="neon-input" required minlength="6" placeholder="Min 6 characters" /></label>
+        <div id="reg-error" class="form-error hidden"></div>
+        <button type="submit" class="btn btn-orange full-width">CREATE ACCOUNT (+3,000 🪙)</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- HOW TO PLAY MODAL -->
+  <div id="how-to-play-modal" class="overlay modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>HOW TO PLAY</h2>
+        <button id="btn-close-howto" class="btn-icon-close" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="controls-grid">
+          <div class="control-section">
+            <h3>DESKTOP CONTROLS</h3>
+            <ul class="control-list">
+              <li><kbd>W</kbd> / <kbd>↑</kbd> <span>Accelerate</span></li>
+              <li><kbd>S</kbd> / <kbd>↓</kbd> <span>Brake</span></li>
+              <li><kbd>A</kbd> / <kbd>←</kbd> <span>Steer Left</span></li>
+              <li><kbd>D</kbd> / <kbd>→</kbd> <span>Steer Right</span></li>
+              <li><kbd>SHIFT</kbd> / <kbd>N</kbd> <span>Nitro Boost</span></li>
+              <li><kbd>SPACE</kbd> <span>Drift / Handbrake</span></li>
+              <li><kbd>C</kbd> <span>Switch Camera View</span></li>
+              <li><kbd>P</kbd> <span>Pause / Resume</span></li>
+            </ul>
+          </div>
+          <div class="control-section">
+            <h3>KATHMANDU & MULTIPLAYER</h3>
+            <ul class="control-list">
+              <li><span class="touch-pill">◀ / ▶</span> <span>Steer Left / Right</span></li>
+              <li><span class="touch-pill gas">GAS</span> <span>Accelerate</span></li>
+              <li><span class="touch-pill brake">BRAKE</span> <span>Slow / Drift</span></li>
+              <li><span class="touch-pill nitro">NITRO</span> <span>Activate Boost</span></li>
+            </ul>
+            <div class="tips-box">
+              <h4>SHOWROOM & TEAMS</h4>
+              <p>Earn coins to buy F1 cars, Lamborghinis, Ferraris, BMWs, Audis, MG Cyberster & DENZA Z9 GT. Invite friends with KTM room codes for Group or Team Red vs Team Blue races!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-howto-ok" class="btn btn-primary">GOT IT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settings-modal" class="overlay modal-overlay hidden">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h2>SETTINGS</h2>
+        <button id="btn-close-settings" class="btn-icon-close" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body settings-list">
+        <div class="setting-row">
+          <div class="setting-info"><span class="setting-title">Sound Effects</span><span class="setting-desc">F1/V8/EV engines, temple bell, drift</span></div>
+          <label class="switch"><input type="checkbox" id="toggle-sfx" checked /><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info"><span class="setting-title">Racing Music</span><span class="setting-desc">Dynamic synthwave soundtrack</span></div>
+          <label class="switch"><input type="checkbox" id="toggle-music" checked /><span class="slider"></span></label>
+        </div>
+        <div class="setting-row volume-row">
+          <div class="setting-info"><span class="setting-title">Master Volume</span></div>
+          <input type="range" id="vol-master" min="0" max="100" value="78" class="vol-slider" />
+        </div>
+        <div class="setting-row volume-row">
+          <div class="setting-info"><span class="setting-title">Engine Volume</span></div>
+          <input type="range" id="vol-engine" min="0" max="100" value="85" class="vol-slider" />
+        </div>
+        <div class="setting-row volume-row">
+          <div class="setting-info"><span class="setting-title">Music Volume</span></div>
+          <input type="range" id="vol-music" min="0" max="100" value="55" class="vol-slider" />
+        </div>
+        <div class="setting-row volume-row">
+          <div class="setting-info"><span class="setting-title">Environment Volume</span></div>
+          <input type="range" id="vol-env" min="0" max="100" value="65" class="vol-slider" />
+        </div>
+        <div class="setting-row volume-row">
+          <div class="setting-info"><span class="setting-title">SFX Volume</span></div>
+          <input type="range" id="vol-sfx" min="0" max="100" value="90" class="vol-slider" />
+        </div>
+        <div class="setting-row">
+          <div class="setting-info"><span class="setting-title">Day / Night Cycle</span><span class="setting-desc">Dynamic Himalayan sun shift</span></div>
+          <label class="switch"><input type="checkbox" id="toggle-cycle" checked /><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info"><span class="setting-title">Wet Road Reflections (High)</span><span class="setting-desc">Fresnel puddle sheen on asphalt</span></div>
+          <label class="switch"><input type="checkbox" id="toggle-ssr" checked /><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info"><span class="setting-title">Selective Bloom</span><span class="setting-desc">Subtle glow on lights, nitro & sun</span></div>
+          <label class="switch"><input type="checkbox" id="toggle-bloom" checked /><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info"><span class="setting-title">Volumetric Clouds (High)</span><span class="setting-desc">Raymarched sky clouds / billboards</span></div>
+          <label class="switch"><input type="checkbox" id="toggle-clouds" checked /><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info"><span class="setting-title">Mountain Rain</span><span class="setting-desc">Pooled rain streaks outside tunnels</span></div>
+          <label class="switch"><input type="checkbox" id="toggle-rain" /><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info"><span class="setting-title">Auto-Scale Resolution</span><span class="setting-desc">Lower render scale briefly if FPS drops</span></div>
+          <label class="switch"><input type="checkbox" id="toggle-dynres" checked /><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info"><span class="setting-title">Graphics Quality</span><span class="setting-desc">Adjust shadows & reflections</span></div>
+          <select id="select-quality" class="neon-select">
+            <option value="high" selected>High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low (Mobile)</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info"><span class="setting-title">Touch Controls</span><span class="setting-desc">On-screen buttons visibility</span></div>
+          <select id="select-touch" class="neon-select">
+            <option value="auto" selected>Auto</option>
+            <option value="on">Always On</option>
+            <option value="off">Off</option>
+          </select>
+        </div>
+        <div class="setting-row danger-row">
+          <div class="setting-info"><span class="setting-title">Local Best Score</span><span class="setting-desc">Clear saved local high score</span></div>
+          <button id="btn-reset-score" class="btn btn-danger btn-sm">RESET</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-settings-ok" class="btn btn-primary">SAVE & CLOSE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- COUNTDOWN -->
+  <div id="countdown-overlay" class="overlay hidden">
+    <div id="countdown-text" class="countdown-number">3</div>
+  </div>
+
+  <!-- RACING HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="hud-stats-group">
+        <div id="hud-driver-panel" class="hud-panel">
+          <span class="hud-label">DRIVER</span>
+          <span id="hud-driver-name" class="hud-value neon-cyan" style="font-size:0.95rem;">Racer</span>
+        </div>
+        <div id="hud-pos-panel" class="hud-panel hidden">
+          <span class="hud-label">POSITION</span>
+          <span id="hud-position" class="hud-value neon-orange">1st / 6</span>
+        </div>
+        <div id="hud-team-panel" class="hud-panel team-hud-panel hidden">
+          <span class="hud-label">TEAM SCORES</span>
+          <span id="hud-team-scores" class="hud-value" style="font-size:0.95rem;">RED 0 • BLUE 0</span>
+        </div>
+        <div id="hud-lap-panel" class="hud-panel hidden">
+          <span class="hud-label">LAP</span>
+          <span id="hud-lap" class="hud-value neon-cyan">1 / 2</span>
+        </div>
+        <div class="hud-panel">
+          <span class="hud-label">SCORE</span>
+          <span id="hud-score" class="hud-value neon-cyan">0</span>
+        </div>
+        <div class="hud-panel">
+          <span id="hud-dist-label" class="hud-label">DISTANCE</span>
+          <span id="hud-distance" class="hud-value">0 m</span>
+        </div>
+        <div id="hud-timer-panel" class="hud-panel">
+          <span id="hud-timer-label" class="hud-label">BEST</span>
+          <span id="hud-best" class="hud-value neon-gold">0</span>
+        </div>
+        <div class="hud-panel hud-health-panel">
+          <span class="hud-label">CAR HEALTH</span>
+          <div class="health-track"><div id="hud-health-bar" class="health-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btn-hud-cam" class="hud-btn cam-toggle-btn" title="Camera Angle (C)" aria-label="Switch Camera">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+          <span>CAM</span>
+        </button>
+        <button id="btn-hud-sound" class="hud-btn sound-toggle-btn" title="Sound ON/OFF" aria-label="Toggle Sound">🔊 ON</button>
+        <button id="btn-pause" class="hud-btn" title="Pause (P)" aria-label="Pause">⏸</button>
+      </div>
+    </div>
+
+    <div id="turn-warning-banner" class="turn-warning-banner hidden">⚠ SHARP TURN AHEAD</div>
+    <div id="drift-banner" class="drift-banner hidden">🔥 DRIFTING! +NITRO</div>
+
+    <div class="hud-bottom">
+      <div class="nitro-panel">
+        <div class="nitro-header">
+          <span class="nitro-label">⚡ NITRO [SHIFT]</span>
+          <span id="hud-nitro-tag" class="nitro-tag">100%</span>
+        </div>
+        <div class="nitro-bar-track"><div id="hud-nitro-bar" class="nitro-bar-fill"></div></div>
+      </div>
+
+      <div class="speedometer-panel">
+        <svg class="speed-arc" viewBox="0 0 140 85">
+          <path class="arc-bg" d="M 15 75 A 55 55 0 0 1 125 75" />
+          <path id="speed-arc-fill" class="arc-fill" d="M 15 75 A 55 55 0 0 1 125 75" />
+        </svg>
+        <div class="speed-readout">
+          <span id="hud-gear" class="gear-pill">N</span>
+          <span id="hud-speed" class="speed-num">0</span>
+          <span class="speed-unit">KM/H</span>
+        </div>
+        <div class="rpm-bar-track"><div id="hud-rpm-bar" class="rpm-bar-fill"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MOBILE CONTROLS -->
+  <div id="mobile-controls" class="hidden">
+    <div class="touch-left-group">
+      <button id="touch-left" class="touch-btn steer-btn" aria-label="Steer Left">◀</button>
+      <button id="touch-right" class="touch-btn steer-btn" aria-label="Steer Right">▶</button>
+      <button id="touch-handbrake" class="touch-btn pedal-btn drift-btn" aria-label="Handbrake">DRIFT</button>
+    </div>
+    <div class="touch-right-group">
+      <button id="touch-nitro" class="touch-btn pedal-btn nitro-btn" aria-label="Nitro">NITRO</button>
+      <button id="touch-brake" class="touch-btn pedal-btn brake-btn" aria-label="Brake">BRAKE</button>
+      <button id="touch-gas" class="touch-btn pedal-btn gas-btn" aria-label="Accelerate">GAS</button>
+    </div>
+  </div>
+
+  <!-- PAUSE MODAL -->
+  <div id="pause-modal" class="overlay modal-overlay hidden">
+    <div class="modal-card modal-sm text-center">
+      <h2 class="pause-title">RACE PAUSED</h2>
+      <p class="modal-sub">Catch your breath, driver.</p>
+      <div class="modal-stack-btns">
+        <button id="btn-resume" class="btn btn-primary btn-glow">RESUME RACE</button>
+        <button id="btn-restart-pause" class="btn btn-secondary">RESTART RACE</button>
+        <button id="btn-menu-pause" class="btn btn-outline">MAIN MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WINNER / GAME OVER MODAL -->
+  <div id="gameover-modal" class="overlay modal-overlay hidden">
+    <div class="modal-card text-center">
+      <div id="new-record-badge" class="record-badge hidden">★ NEW BEST SCORE! ★</div>
+      <div id="reward-banner" class="reward-banner hidden">+0 🪙 EARNED!</div>
+      <div id="winning-team-banner" class="winning-team-banner hidden">🏆 TEAM RED WINS!</div>
+      <h2 id="go-title" class="gameover-title">RACE COMPLETE!</h2>
+      <p id="go-subtitle" class="modal-sub">Great run through Kathmandu Valley.</p>
+
+      <div id="go-challenge-box" class="challenge-unlocked hidden"></div>
+
+      <div class="summary-grid">
+        <div class="summary-item"><span class="summary-label">FINAL SCORE</span><span id="go-score" class="summary-value neon-cyan">0</span></div>
+        <div class="summary-item"><span class="summary-label">BEST SCORE</span><span id="go-best" class="summary-value neon-gold">0</span></div>
+        <div class="summary-item"><span class="summary-label">DISTANCE</span><span id="go-distance" class="summary-value">0 m</span></div>
+        <div class="summary-item"><span class="summary-label">TOP SPEED</span><span id="go-top-speed" class="summary-value">0 KM/H</span></div>
+      </div>
+
+      <div id="mp-results-table-wrap" class="mp-results-wrap hidden">
+        <h4>MULTIPLAYER STANDINGS</h4>
+        <div id="mp-results-list" class="mp-results-list"></div>
+      </div>
+
+      <div class="modal-row-btns">
+        <button id="btn-restart" class="btn btn-primary btn-glow">RACE AGAIN</button>
+        <button id="btn-main-menu" class="btn btn-secondary">MAIN MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Three.js, GLB/Draco/Basis Loaders, Post-Processing Bloom & Socket.IO -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/BasisTextureLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+
+  <!-- Assets & Shared Modules -->
+  <script src="assets/audio.js?v=11"></script>
+  <script src="assets/textures.js?v=11"></script>
+  <script src="assets/effects.js?v=11"></script>
+  <script src="assets/carModels.js?v=11"></script>
+  <script src="assets/kathmanduWorld.js?v=12"></script>
+  <script src="assets/newariHouse.js?v=14"></script>
+  <script src="assets/kathmanduLife.js?v=14"></script>
+  <script src="assets/trackEngine.js?v=14"></script>
+
+  <!-- Feature Modules -->
+  <script src="garage.js?v=14"></script>
+  <script src="multiplayer.js?v=14"></script>
+  <script src="leaderboard.js?v=14"></script>
+  <script src="game.js?v=14"></script>
+</body>
+</html>
